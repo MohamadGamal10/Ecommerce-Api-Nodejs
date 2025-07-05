@@ -1,11 +1,10 @@
 const express = require("express");
-const { createCategory } = require("../controllers/categoryController");
+const { getCategories, createCategory, getCategory, updateCatergory, deleteCategory } = require("../controllers/categoryController");
 const router = express.Router();
 
-router.get("/", (req, res) => {
-  res.send("Hello World!");
-});
 
-router.post("/", createCategory);
+router.route("/").get(getCategories).post(createCategory);
+router.route("/:id").get(getCategory).put(updateCatergory).delete(deleteCategory);
+
 
 module.exports = router;
