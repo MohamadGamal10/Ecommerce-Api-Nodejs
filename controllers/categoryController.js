@@ -1,6 +1,7 @@
 const slugify = require("slugify");
 const Category = require("../models/categoryModel");
 const asyncHandler = require("express-async-handler");
+const ApiError = require("../utils/apiError");
 
 /**
  * @desc    Get all categories
@@ -25,12 +26,13 @@ exports.getCategories = asyncHandler(async (req, res) => {
  * @route   GET /api/v1/categories/:id
  * @access  Public
  */
-exports.getCategory = asyncHandler(async (req, res) => {
+exports.getCategory = asyncHandler(async (req, res, next) => {
   const category = await Category.findById(req.params.id);
   if (!category) {
-    return res.status(404).json({
-      message: "Category not found",
-    });
+    // return res.status(404).json({
+    //   message: "Category not found",
+    // });
+    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
   }
   res.status(200).json({
     data: category,
@@ -87,7 +89,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
  * @route   PUT /api/v1/categories/:id
  * @access  Private
  */
-exports.updateCatergory = asyncHandler(async (req, res) => {
+exports.updateCatergory = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const { name } = req.body;
   const category = await Category.findByIdAndUpdate(
@@ -103,9 +105,10 @@ exports.updateCatergory = asyncHandler(async (req, res) => {
     }
   );
   if (!category) {
-    return res.status(404).json({
-      message: "Category not found",
-    });
+    // return res.status(404).json({
+    //   message: "Category not found",
+    // });
+    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
   }
   res.status(200).json({
     status: "success",
@@ -118,13 +121,14 @@ exports.updateCatergory = asyncHandler(async (req, res) => {
  * @route   DELETE /api/v1/categories/:id
  * @access  Private
  */
-exports.deleteCategory = asyncHandler(async (req, res) => {
+exports.deleteCategory = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const category = await Category.findByIdAndDelete(id);
   if (!category) {
-    return res.status(404).json({
-      message: "Category not found",
-    });
+    // return res.status(404).json({
+    //   message: "Category not found",
+    // });
+    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
   }
   res.status(200).json({
     message: "Category deleted successfully",
