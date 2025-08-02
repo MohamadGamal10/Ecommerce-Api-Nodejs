@@ -1,7 +1,8 @@
 const slugify = require("slugify");
-const Category = require("../models/categoryModel");
 const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
+
+const Category = require("../models/categoryModel");
 
 /**
  * @desc    Get all categories
@@ -70,7 +71,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
   //     });
   //   });
 
-  const name = req.body.name;
+  const {name} = req.body;
 
   const category = await Category.create({
     name,

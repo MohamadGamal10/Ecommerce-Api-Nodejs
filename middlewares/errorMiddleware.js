@@ -1,10 +1,3 @@
-const globalError = (err, req, res, next) => {
-  if (process.env.NODE_ENV === "development") {
-    sendErrorForDev(err, res);
-  } else if (process.env.NODE_ENV === "production") {
-    sendErrorForProd(err, res);
-  }
-};
 
 const sendErrorForDev = (err, res) => {
   const statusCode = err.statusCode || 500;
@@ -24,6 +17,14 @@ const sendErrorForProd = (err, res) => {
     status: status,
     message: err.message,
   });
+};
+
+const globalError = (err, req, res, next) => {
+  if (process.env.NODE_ENV === "development") {
+    sendErrorForDev(err, res);
+  } else if (process.env.NODE_ENV === "production") {
+    sendErrorForProd(err, res);
+  }
 };
 
 module.exports = globalError;

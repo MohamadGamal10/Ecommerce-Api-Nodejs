@@ -21,6 +21,8 @@ if (process.env.NODE_ENV === "development") {
 
 // routes
 app.use("/api/v1/categories", require("./routes/categoryRoute"));
+app.use("/api/v1/subcategories", require("./routes/subCategoryRoute"));
+app.use("/api/v1/brands", require("./routes/brandRoute"));
 
 // Global routes not found
 app.use((req, res, next) => {
