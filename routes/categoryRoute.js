@@ -5,7 +5,7 @@ const {
   getCategories,
   createCategory,
   getCategory,
-  updateCatergory,
+  updateCategory,
   deleteCategory,
 } = require("../controllers/categoryController");
 const {
@@ -28,7 +28,7 @@ router
 router
   .route("/:id")
   .get(getCategoryValidator, getCategory)
-  .put(updateCategoryValidator, updateCatergory)
+  .put(updateCategoryValidator, updateCategory)
   .delete(deleteCategoryValidator, deleteCategory);
 
 module.exports = router;

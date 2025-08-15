@@ -1,19 +1,25 @@
 require("dotenv").config({ path: "config.env" });
 const express = require("express");
 const morgan = require("morgan");
+const qs = require("qs"); 
 
 const dbConnection = require("./config/database");
 const ApiError = require("./utils/apiError");
 const globalError = require("./middlewares/errorMiddleware");
 
+// express app
+const app = express();   
+
+// Advanced query string parser for cleaner URL query handling
+app.set('query parser', str => qs.parse(str));
+
 // Connect to DB
 dbConnection();
 
-// express app
-const app = express();
 
 // middlewares
 app.use(express.json());
+
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
   console.log(`mode: ${process.env.NODE_ENV}`);
@@ -23,6 +29,7 @@ if (process.env.NODE_ENV === "development") {
 app.use("/api/v1/categories", require("./routes/categoryRoute"));
 app.use("/api/v1/subcategories", require("./routes/subCategoryRoute"));
 app.use("/api/v1/brands", require("./routes/brandRoute"));
+app.use("/api/v1/products", require("./routes/productRoute"));
 
 // Global routes not found
 app.use((req, res, next) => {

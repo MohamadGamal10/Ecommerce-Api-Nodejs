@@ -90,7 +90,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
  * @route   PUT /api/v1/categories/:id
  * @access  Private
  */
-exports.updateCatergory = asyncHandler(async (req, res, next) => {
+exports.updateCategory = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const { name } = req.body;
   const category = await Category.findByIdAndUpdate(
