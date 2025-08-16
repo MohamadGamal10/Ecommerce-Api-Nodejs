@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
 
 const Brand = require("../models/brandModel");
+const ApiFeatures = require("../utils/apiFeatures");
 
 /**
  * @desc    Get all Brands
@@ -10,14 +11,22 @@ const Brand = require("../models/brandModel");
  * @access  Public
  */
 exports.getBrands = asyncHandler(async (req, res) => {
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 5;
-  const brands = await Brand.find()
-    .skip((page - 1) * limit)
-    .limit(limit);
+    // Build query
+    const decumentsCount = await Brand.countDocuments();
+    const apiFeatures = new ApiFeatures(Brand.find(), req.query)
+      .paginate(decumentsCount)
+      .filter()
+      .search()
+      .limitFields()
+      .sort();
+  
+    // Execute query
+    const { mongooseQuery, paginationResult } = apiFeatures;
+    const brands = await mongooseQuery;
+
   res.status(200).json({
     results: brands.length,
-    page,
+    paginationResult,
     data: brands,
   });
 });

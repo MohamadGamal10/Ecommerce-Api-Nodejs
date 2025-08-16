@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
 
 const SubCategory = require("../models/subCategoryModel");
+const ApiFeatures = require("../utils/apiFeatures");
 
 /**
  * @desc    Get all subCategories
@@ -15,31 +16,45 @@ exports.createFilterObj = (req, res, next) => {
   if (req.params.categoryId) filterObj.category = req.params.categoryId;
   req.filterObj = filterObj;
   next();
-}
+};
 
 exports.getSubCategories = asyncHandler(async (req, res) => {
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 5;
+  //   const page = req.query.page || 1;
+  //   const limit = req.query.limit || 5;
 
-  // console.log(req.params.categoryId)
+  //   // console.log(req.params.categoryId)
 
-//   let objectFilter = {};
-//   if (req.params.categoryId) {
-//     objectFilter = {
-//       category: req.params.categoryId,
-//     };
-//   }
+  // //   let objectFilter = {};
+  // //   if (req.params.categoryId) {
+  // //     objectFilter = {
+  // //       category: req.params.categoryId,
+  // //     };
+  // //   }
 
-  const subCategories = await SubCategory.find(req.filterObj)
-    .skip((page - 1) * limit)
-    .limit(limit);
-  // .populate({
-  //   path: "category",
-  //   select: "name -_id",
-  // });
+  //   const subCategories = await SubCategory.find(req.body.filterObj)
+  //     .skip((page - 1) * limit)
+  //     .limit(limit);
+  //   // .populate({
+  //   //   path: "category",
+  //   //   select: "name -_id",
+  //   // });
+
+  // Build query
+  const decumentsCount = await SubCategory.countDocuments();
+  const apiFeatures = new ApiFeatures(SubCategory.find(), req.query)
+    .paginate(decumentsCount)
+    .filter()
+    .search()
+    .limitFields()
+    .sort();
+
+  // Execute query
+  const { mongooseQuery, paginationResult } = apiFeatures;
+  const subCategories = await mongooseQuery;
+
   res.status(200).json({
     results: subCategories.length,
-    page,
+    paginationResult,
     data: subCategories,
   });
 });
@@ -65,7 +80,6 @@ exports.getSubCategory = asyncHandler(async (req, res, next) => {
   });
 });
 
-
 /**
  * @desc    Create a category
  * @route   POST /api/v1/categories
@@ -80,9 +94,9 @@ exports.setCategoryIdToBody = (req, res, next) => {
 };
 
 exports.createSubCategory = asyncHandler(async (req, res) => {
-//   if (!req.body.category) {
-//     req.body.category = req.params.categoryId;
-//   }
+  //   if (!req.body.category) {
+  //     req.body.category = req.params.categoryId;
+  //   }
 
   const { name, category } = req.body;
 

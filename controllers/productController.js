@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
 
 const Product = require("../models/productModel");
+const ApiFeatures = require("../utils/apiFeatures");
 
 /**
  * @desc    Get all products
@@ -10,69 +11,27 @@ const Product = require("../models/productModel");
  * @access  Public
  */
 exports.getProducts = asyncHandler(async (req, res) => {
-  // 1. FILTERING
-  const queryStringObj = { ...req.query };
-  const excludeFields = ["page", "sort", "limit", "fields", "keyword"];
-  excludeFields.forEach((el) => delete queryStringObj[el]);
-
-  // apply filtering using $gte, $gt, $lte, $lt
-  let queryStr = JSON.stringify(queryStringObj);
-  queryStr = queryStr.replace(/\b(gte|gt|lte|lt)\b/g, (match) => `$${match}`);
-
-  // 2. PAGINATION
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 50;
-
   // Build query
-  let mongooseQuery = Product.find(
-    //   {
-    //   price: req.query.price,
-    //   ratingsAverage: req.query.ratingsAverage,
-    // }
-    JSON.parse(queryStr)
-  )
-    // .where("price").equals(req.query.price)
-    // .where("ratingsAverage").equals(req.query.ratingsAverage)
-    .skip((page - 1) * limit)
-    .limit(limit)
-    .populate({
-      path: "category",
-      select: "name -_id",
-    });
-
-  // 3. SORTING
-  if (req.query.sort) {
-    const sortBy = req.query.sort.split(",").join(" ");
-    console.log(sortBy);
-    mongooseQuery = mongooseQuery.sort(sortBy);
-  } else {
-    mongooseQuery = mongooseQuery.sort("-createdAt");
-  }
-
-  // 4. Fields Limiting
-  if (req.query.fields) {
-    const fields = req.query.fields.split(",").join(" ");
-    mongooseQuery = mongooseQuery.select(fields);
-  }else{
-    mongooseQuery = mongooseQuery.select("-__v");
-  }
-
-  // 5. Keyword search
-  if (req.query.keyword) {
-    mongooseQuery = mongooseQuery.find({
-      $or: [
-        { title: { $regex: req.query.keyword, $options: "i" } },
-        { description: { $regex: req.query.keyword, $options: "i" } },
-      ],
-    });
-  }
+  const decumentsCount = await Product.countDocuments();
+  const apiFeatures = new ApiFeatures(Product.find(), req.query)
+    .paginate(decumentsCount)
+    .filter()
+    .search("Products")
+    .limitFields()
+    .sort();
+  // .populate({
+  //   path: "category",
+  //   select: "name -_id",
+  // });
 
   // Execute query
+  const { mongooseQuery, paginationResult } = apiFeatures;
   const products = await mongooseQuery;
 
   res.status(200).json({
     results: products.length,
-    page,
+    // page,
+    paginationResult,
     data: products,
   });
 });

@@ -3,6 +3,7 @@ const asyncHandler = require("express-async-handler");
 const ApiError = require("../utils/apiError");
 
 const Category = require("../models/categoryModel");
+const ApiFeatures = require("../utils/apiFeatures");
 
 /**
  * @desc    Get all categories
@@ -10,14 +11,22 @@ const Category = require("../models/categoryModel");
  * @access  Public
  */
 exports.getCategories = asyncHandler(async (req, res) => {
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 5;
-  const categories = await Category.find()
-    .skip((page - 1) * limit)
-    .limit(limit);
+  // Build query
+  const decumentsCount = await Category.countDocuments();
+  const apiFeatures = new ApiFeatures(Category.find(), req.query)
+    .paginate(decumentsCount)
+    .filter()
+    .search()
+    .limitFields()
+    .sort();
+
+  // Execute query
+  const { mongooseQuery, paginationResult } = apiFeatures;
+  const categories = await mongooseQuery;
+  
   res.status(200).json({
     results: categories.length,
-    page,
+    paginationResult,
     data: categories,
   });
 });
@@ -33,7 +42,9 @@ exports.getCategory = asyncHandler(async (req, res, next) => {
     // return res.status(404).json({
     //   message: "Category not found",
     // });
-    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
+    return next(
+      new ApiError(`Category not found for id: ${req.params.id}`, 404)
+    );
   }
   res.status(200).json({
     data: category,
@@ -71,7 +82,7 @@ exports.createCategory = asyncHandler(async (req, res) => {
   //     });
   //   });
 
-  const {name} = req.body;
+  const { name } = req.body;
 
   const category = await Category.create({
     name,
@@ -109,7 +120,9 @@ exports.updateCategory = asyncHandler(async (req, res, next) => {
     // return res.status(404).json({
     //   message: "Category not found",
     // });
-    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
+    return next(
+      new ApiError(`Category not found for id: ${req.params.id}`, 404)
+    );
   }
   res.status(200).json({
     status: "success",
@@ -129,7 +142,9 @@ exports.deleteCategory = asyncHandler(async (req, res, next) => {
     // return res.status(404).json({
     //   message: "Category not found",
     // });
-    return next(new ApiError(`Category not found for id: ${req.params.id}`, 404));
+    return next(
+      new ApiError(`Category not found for id: ${req.params.id}`, 404)
+    );
   }
   res.status(200).json({
     message: "Category deleted successfully",
