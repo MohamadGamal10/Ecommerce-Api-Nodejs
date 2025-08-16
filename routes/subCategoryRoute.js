@@ -4,7 +4,7 @@ const {
   getSubCategories,
   getSubCategory,
   createSubCategory,
-  updateSubCatergory,
+  updateSubCategory,
   deleteSubCategory,
   setCategoryIdToBody,
   createFilterObj,
@@ -28,7 +28,7 @@ router
 router
   .route("/:id")
   .get(getSubCategoryValidator, getSubCategory)
-  .put(updateSubCategoryValidator, updateSubCatergory)
+  .put(updateSubCategoryValidator, updateSubCategory)
   .delete(deleteSubCategoryValidator, deleteSubCategory);
 
 module.exports = router;
