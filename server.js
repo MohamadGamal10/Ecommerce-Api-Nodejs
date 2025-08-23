@@ -1,3 +1,5 @@
+const path = require("path");
+
 require("dotenv").config({ path: "config.env" });
 const express = require("express");
 const morgan = require("morgan");
@@ -19,6 +21,7 @@ dbConnection();
 
 // middlewares
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "uploads")));
 
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
