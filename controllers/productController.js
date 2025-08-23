@@ -1,32 +1,34 @@
 const path = require("path");
 
-const multer = require("multer");
 const Product = require("../models/productModel");
-const ApiError = require("../utils/apiError");
 const factory = require("./handlersFactory");
 
 const asyncHandler = require("express-async-handler");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require("sharp");
+const { uploadMixOfImages } = require("../middlewares/uploadImageMiddleware");
 
-const multerStorage = multer.memoryStorage();
+// const multerStorage = multer.memoryStorage();
+// const multerFilter = (req, file, cb) => {
+//   if (file.mimetype.startsWith("image")) {
+//     cb(null, true);
+//   } else {
+//     cb(new ApiError("Not an image! Please upload only images", 400), false);
+//   }
+// };
+// const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+// exports.uploadProductImages = upload.fields([
+//   { name: "imageCover", maxCount: 1 },
+//   { name: "images", maxCount: 5 },
+// ]);
 
-const multerFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image")) {
-    cb(null, true);
-  } else {
-    cb(new ApiError("Not an image! Please upload only images", 400), false);
-  }
-};
-const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
-
-exports.uploadProductImages = upload.fields([
+exports.uploadProductImages = uploadMixOfImages([
   { name: "imageCover", maxCount: 1 },
   { name: "images", maxCount: 5 },
 ]);
 
 exports.resizeProductImages = asyncHandler(async (req, res, next) => {
-  console.log(req.files);
+//   console.log(req.files);
   // Image processing for imageCover
   if (req.files.imageCover) {
     const imageCoverFileName = `product-${uuidv4()}-${Date.now()}-cover.jpeg`;

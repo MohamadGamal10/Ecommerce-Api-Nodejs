@@ -1,12 +1,9 @@
 const path = require("path");
 
 const multer = require("multer");
-const asyncHandler = require("express-async-handler");
-const { v4: uuidv4 } = require("uuid");
-const sharp = require("sharp");
 const ApiError = require("../utils/apiError");
 
-exports.uploadSingleImage = (fieldName = "image") => {
+const multerOptions = () => {
   const multerStorage = multer.memoryStorage();
 
   const multerFilter = (req, file, cb) => {
@@ -17,21 +14,17 @@ exports.uploadSingleImage = (fieldName = "image") => {
     }
   };
   const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
-  return upload.single(fieldName);
+  return upload;
+};
+
+exports.uploadSingleImage = (fieldName = "image") => {
+  return multerOptions().single(fieldName);
 };
 
 // product images
-// exports.uploadMixOfImages = () => {
-//   const multerStorage = multer.memoryStorage();
-//   const multerFilter = (req, file, cb) => {
-//     if (file.mimetype.startsWith("image")) {
-//       cb(null, true);
-//     } else {
-//       cb(new ApiError("Not an image! Please upload only images", 400), false);
-//     }
-//   };
-//   const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
-// };
+exports.uploadMixOfImages = (arrayOfFields) => {
+  return multerOptions().fields(arrayOfFields);
+};
 
 ///////////////////////////////////////////////////////
 // old code in category controller
