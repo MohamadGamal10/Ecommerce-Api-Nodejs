@@ -75,12 +75,35 @@ const productSchema = new mongoose.Schema(
 // Mongoose query middleware
 productSchema.pre(/^find/, function (next) {
   this.populate({
-    path: 'category',
-    select: 'name -_id',
+    path: "category",
+    select: "name -_id",
   });
   next();
 });
 
+const setImageUrl = (doc) => {
+  if (doc.imageCover) {
+    doc.imageCover = `${process.env.BASE_URL}/products/${doc.imageCover}`;
+  }
+
+  if (doc.images) {
+    doc.images = doc.images.map(
+      (image) => `${process.env.BASE_URL}/products/${image}`
+    );
+  }
+};
+
+// init => getAll & getOne & updateOne
+productSchema.post("init", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
+// save => createOne
+productSchema.post("save", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
 const ProductModel = mongoose.model("Product", productSchema);
 module.exports = ProductModel;
- 

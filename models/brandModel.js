@@ -22,5 +22,23 @@ const brandSchema = new mongoose.Schema(
   }
 );
 
+const setImageUrl = (doc) => {
+  if (doc.image) {
+    doc.image = `${process.env.BASE_URL}/brands/${doc.image}`;
+  }
+};
+
+// init => getAll & getOne & updateOne
+brandSchema.post("init", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
+// save => createOne
+brandSchema.post("save", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
 const BrandModel = mongoose.model("Brand", brandSchema);
 module.exports = BrandModel;

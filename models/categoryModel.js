@@ -22,5 +22,23 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
+const setImageUrl = (doc) => {
+  if (doc.image) {
+    doc.image = `${process.env.BASE_URL}/categories/${doc.image}`;
+  }
+};
+
+// init => getAll & getOne & updateOne
+categorySchema.post("init", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
+// save => createOne
+categorySchema.post("save", (doc) => {
+  // return image base url + imageName
+  setImageUrl(doc);
+});
+
 const CategoryModel = mongoose.model("Category", categorySchema);
 module.exports = CategoryModel;
